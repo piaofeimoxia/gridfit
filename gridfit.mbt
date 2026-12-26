@@ -7,12 +7,31 @@ pub(all) struct Cell {
 }
 
 ///|
-/// Translate nonempty cell sets to their top-left origin.
-/// Caller supplies unique coordinates; input is not modified.
-pub fn normalize(cells : Array[Cell]) -> Array[Cell] {
-  if cells.length() == 0 {
-    return []
-  }
+#derive(Eq, Debug)
+pub(all) enum ShapeError {
+  EmptyShape
+  TooManyCells
+  CoordinateOutOfRange
+  DuplicateCell
+}
+
+///|
+/// A bounded, normalized, duplicate-free set of cells in row-major order.
+/// Fields are private to prevent external mutation of the invariant.
+#derive(Eq, Debug)
+struct Shape {
+  occupied : Array[Cell]
+  w : Int32
+  h : Int32
+}
+
+///|
+fn cell_before(a : Cell, b : Cell) -> Bool {
+  a.y < b.y || (a.y == b.y && a.x < b.x)
+}
+
+///|
+fn canonical(cells : Array[Cell]) -> Array[Cell] {
   let mut min_x = cells[0].x
   let mut min_y = cells[0].y
   for c in cells {
@@ -23,12 +42,83 @@ pub fn normalize(cells : Array[Cell]) -> Array[Cell] {
       min_y = c.y
     }
   }
-  cells.map(c => { x: c.x - min_x, y: c.y - min_y, })
+  let result = cells.map(c => { x: c.x - min_x, y: c.y - min_y, })
+  for i in 1..<result.length() {
+    let key = result[i]
+    let mut j = i
+    while j > 0 && cell_before(key, result[j - 1]) {
+      result[j] = result[j - 1]
+      j = j - 1
+    }
+    result[j] = key
+  }
+  result
 }
 
 ///|
-/// Rotate occupied cells clockwise by 90 degrees then normalize.
-/// Empty sets remain empty; rectangular and nonrectangular shapes both work.
-pub fn rotate_clockwise(cells : Array[Cell]) -> Array[Cell] {
-  normalize(cells.map(c => { x: -c.y, y: c.x, }))
+/// Build a canonical shape. Limits deliberately prevent integer overflow and
+/// bound normalization cost. Disconnected sets are supported.
+pub fn Shape::from_cells(cells : Array[Cell]) -> Result[Shape, ShapeError] {
+  if cells.length() == 0 {
+    return Err(EmptyShape)
+  }
+  if cells.length() > 256 {
+    return Err(TooManyCells)
+  }
+  for c in cells {
+    if c.x < -1000000 || c.x > 1000000 || c.y < -1000000 || c.y > 1000000 {
+      return Err(CoordinateOutOfRange)
+    }
+  }
+  let normalized = canonical(cells)
+  let mut w = 0
+  let mut h = 0
+  for i in 0..<normalized.length() {
+    let c = normalized[i]
+    if i > 0 && c == normalized[i - 1] {
+      return Err(DuplicateCell)
+    }
+    if c.x >= w {
+      w = c.x + 1
+    }
+    if c.y >= h {
+      h = c.y + 1
+    }
+  }
+  Ok({ occupied: normalized, w, h, })
+}
+
+///|
+pub fn Shape::cells(self : Shape) -> Array[Cell] {
+  self.occupied.map(c => c)
+}
+
+///|
+pub fn Shape::width(self : Shape) -> Int32 {
+  self.w
+}
+
+///|
+pub fn Shape::height(self : Shape) -> Int32 {
+  self.h
+}
+
+///|
+pub fn Shape::area(self : Shape) -> Int32 {
+  self.occupied.length()
+}
+
+///|
+/// Rotate clockwise, normalizing each result. Negative turns rotate anticlockwise.
+pub fn Shape::rotate(self : Shape, turns : Int32) -> Shape {
+  let n = (turns % 4 + 4) % 4
+  let mut result = self
+  for _ in 0..<n {
+    let transformed = result.occupied.map(c => {
+      x: result.h - 1 - c.y,
+      y: c.x,
+    })
+    result = { occupied: canonical(transformed), w: result.h, h: result.w, }
+  }
+  result
 }

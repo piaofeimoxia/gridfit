@@ -6,9 +6,6 @@ import {
 }
 
 // Values
-pub fn normalize(Array[Cell]) -> Array[Cell]
-
-pub fn rotate_clockwise(Array[Cell]) -> Array[Cell]
 
 // Errors
 
@@ -17,6 +14,23 @@ pub fn rotate_clockwise(Array[Cell]) -> Array[Cell]
 pub(all) struct Cell {
   x : Int32
   y : Int32
+}
+
+#derive(Eq, @debug.Debug)
+type Shape
+pub fn Shape::area(Self) -> Int32
+pub fn Shape::cells(Self) -> Array[Cell]
+pub fn Shape::from_cells(Array[Cell]) -> Result[Self, ShapeError]
+pub fn Shape::height(Self) -> Int32
+pub fn Shape::rotate(Self, Int32) -> Self
+pub fn Shape::width(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ShapeError {
+  EmptyShape
+  TooManyCells
+  CoordinateOutOfRange
+  DuplicateCell
 }
 
 // Type aliases
