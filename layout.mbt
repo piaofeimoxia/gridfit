@@ -99,3 +99,104 @@ pub fn Layout::add(
     }
   }
 }
+
+///|
+/// Remove a piece, preserving the order and shape of all remaining pieces.
+pub fn Layout::remove(
+  self : Layout,
+  id : Int32,
+) -> Result[Layout, PlacementError] {
+  if self.find(id) is None {
+    return Err(MissingId(id))
+  }
+  let items = []
+  for p in self.items {
+    if p.id != id {
+      items.push(p)
+    }
+  }
+  let occupied = self.occupied.map(owner => if owner == id { 0 } else { owner })
+  Ok({ board: self.board, items, occupied, })
+}
+
+///|
+/// Replace a placement independently of its current footprint. A move or
+/// rotation may overlap its own old cells, but may never cover another item.
+fn Layout::replace(
+  self : Layout,
+  p : Placement,
+) -> Result[Layout, PlacementError] {
+  if self.find(p.id) is None {
+    return Err(MissingId(p.id))
+  }
+  match self.board.footprint(p) {
+    Err(e) => Err(e)
+    Ok(cells) => {
+      for c in cells {
+        if self.owner_at(c) is Some(owner) {
+          if owner != p.id {
+            return Err(OccupiedCell(c, owner))
+          }
+        }
+      }
+      let occupied = self.occupied.map(owner => {
+        if owner == p.id {
+          0
+        } else {
+          owner
+        }
+      })
+      for c in cells {
+        occupied[c.y * self.board.width() + c.x] = p.id
+      }
+      let items = self.items.map(old => if old.id == p.id { p } else { old })
+      Ok({ board: self.board, items, occupied, })
+    }
+  }
+}
+
+///|
+pub fn Layout::relocate(
+  self : Layout,
+  id : Int32,
+  origin : Cell,
+) -> Result[Layout, PlacementError] {
+  match self.find(id) {
+    Some(p) => self.replace({ ..p, origin, })
+    None => Err(MissingId(id))
+  }
+}
+
+///|
+/// Rotate in place by an arbitrary number of quarter turns. Use move_rotate
+/// when the application needs to change anchor and orientation together.
+pub fn Layout::rotate(
+  self : Layout,
+  id : Int32,
+  delta : Int32,
+) -> Result[Layout, PlacementError] {
+  match self.find(id) {
+    Some(p) =>
+      self.replace({ ..p, turns: ((p.turns % 4 + delta % 4) % 4 + 4) % 4, })
+    None => Err(MissingId(id))
+  }
+}
+
+///|
+/// Atomically change both anchor and orientation.
+pub fn Layout::move_rotate(
+  self : Layout,
+  id : Int32,
+  origin : Cell,
+  delta : Int32,
+) -> Result[Layout, PlacementError] {
+  match self.find(id) {
+    Some(p) =>
+      self.replace({
+        ..p,
+        origin,
+        turns: ((p.turns % 4 + delta % 4) % 4 + 4) % 4,
+      })
+    None => Err(MissingId(id))
+  }
+}

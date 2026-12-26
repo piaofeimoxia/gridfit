@@ -43,8 +43,12 @@ pub fn Layout::count(Self) -> Int32
 pub fn Layout::empty(Board) -> Self
 pub fn Layout::find(Self, Int32) -> Placement?
 pub fn Layout::free_cells(Self) -> Int32
+pub fn Layout::move_rotate(Self, Int32, Cell, Int32) -> Result[Self, PlacementError]
 pub fn Layout::owner_at(Self, Cell) -> Int32?
 pub fn Layout::placements(Self) -> Array[Placement]
+pub fn Layout::relocate(Self, Int32, Cell) -> Result[Self, PlacementError]
+pub fn Layout::remove(Self, Int32) -> Result[Self, PlacementError]
+pub fn Layout::rotate(Self, Int32, Int32) -> Result[Self, PlacementError]
 pub fn Layout::used_cells(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
