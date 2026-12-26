@@ -36,6 +36,18 @@ pub(all) struct Cell {
 }
 
 #derive(Eq, @debug.Debug)
+type Layout
+pub fn Layout::add(Self, Placement) -> Result[Self, PlacementError]
+pub fn Layout::board(Self) -> Board
+pub fn Layout::count(Self) -> Int32
+pub fn Layout::empty(Board) -> Self
+pub fn Layout::find(Self, Int32) -> Placement?
+pub fn Layout::free_cells(Self) -> Int32
+pub fn Layout::owner_at(Self, Cell) -> Int32?
+pub fn Layout::placements(Self) -> Array[Placement]
+pub fn Layout::used_cells(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Placement {
   id : Int32
   shape : Shape
