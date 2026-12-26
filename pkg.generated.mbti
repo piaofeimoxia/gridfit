@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn transfer(Layout, Layout, Int32, Cell, Int32) -> Result[(Layout, Layout), PlacementError]
 
 // Errors
 
