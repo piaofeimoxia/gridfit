@@ -15,6 +15,8 @@ type Board
 pub fn Board::blocked_cells(Self) -> Array[Cell]
 pub fn Board::capacity(Self) -> Int32
 pub fn Board::contains(Self, Cell) -> Bool
+pub fn Board::fits(Self, Placement) -> Bool
+pub fn Board::footprint(Self, Placement) -> Result[Array[Cell], PlacementError]
 pub fn Board::height(Self) -> Int32
 pub fn Board::is_usable(Self, Cell) -> Bool
 pub fn Board::new(Int32, Int32, Array[Cell]) -> Result[Self, BoardError]
@@ -31,6 +33,25 @@ pub(all) enum BoardError {
 pub(all) struct Cell {
   x : Int32
   y : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Placement {
+  id : Int32
+  shape : Shape
+  origin : Cell
+  turns : Int32
+}
+pub fn Placement::oriented_shape(Self) -> Shape
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PlacementError {
+  InvalidId(Int32)
+  OutsideBoard
+  BlockedCell(Cell)
+  OccupiedCell(Cell, Int32)
+  DuplicateId(Int32)
+  MissingId(Int32)
 }
 
 #derive(Eq, @debug.Debug)
