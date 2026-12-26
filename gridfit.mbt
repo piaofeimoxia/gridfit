@@ -1,6 +1,6 @@
 ///|
 /// Integer grid cell; x increases right, y increases down.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct Cell {
   x : Int32
   y : Int32

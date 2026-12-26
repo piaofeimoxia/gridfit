@@ -3,9 +3,12 @@ package "piaofeimoxia/gridfit"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
+pub fn layout_from_json(String) -> Result[Layout, SnapshotError]
+
 pub fn solve(Layout, Array[Unplaced], Int32) -> Result[SolveReport, SolveError]
 
 pub fn transfer(Layout, Layout, Int32, Cell, Int32) -> Result[(Layout, Layout), PlacementError]
@@ -38,7 +41,7 @@ pub(all) enum BoardError {
   DuplicateBlockedCell(Cell)
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Cell {
   x : Int32
   y : Int32
@@ -77,6 +80,7 @@ pub fn Layout::placements(Self) -> Array[Placement]
 pub fn Layout::relocate(Self, Int32, Cell) -> Result[Self, PlacementError]
 pub fn Layout::remove(Self, Int32) -> Result[Self, PlacementError]
 pub fn Layout::rotate(Self, Int32, Int32) -> Result[Self, PlacementError]
+pub fn Layout::to_json(Self) -> String
 pub fn Layout::used_cells(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
@@ -114,6 +118,22 @@ pub(all) enum ShapeError {
   CoordinateOutOfRange
   DuplicateCell
 }
+
+#derive(@json.FromJson, @json.ToJson)
+type Snapshot
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SnapshotError {
+  InputTooLarge
+  InvalidJson
+  UnsupportedVersion(Int32)
+  InvalidBoard(BoardError)
+  InvalidShape(Int32, ShapeError)
+  InvalidPlacement(PlacementError)
+}
+
+#derive(@json.FromJson, @json.ToJson)
+type SnapshotPiece
 
 #derive(Eq, @debug.Debug)
 pub(all) enum SolveError {
