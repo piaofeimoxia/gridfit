@@ -11,6 +11,12 @@ import {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct BatchError {
+  index : Int32
+  reason : PlacementError
+}
+
+#derive(Eq, @debug.Debug)
 type Board
 pub fn Board::blocked_cells(Self) -> Array[Cell]
 pub fn Board::capacity(Self) -> Int32
@@ -36,8 +42,18 @@ pub(all) struct Cell {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum Edit {
+  Insert(Placement)
+  Delete(Int32)
+  Relocate(Int32, Cell)
+  Rotate(Int32, Int32)
+  MoveRotate(Int32, Cell, Int32)
+}
+
+#derive(Eq, @debug.Debug)
 type Layout
 pub fn Layout::add(Self, Placement) -> Result[Self, PlacementError]
+pub fn Layout::apply_batch(Self, Array[Edit]) -> Result[Self, BatchError]
 pub fn Layout::board(Self) -> Board
 pub fn Layout::count(Self) -> Int32
 pub fn Layout::empty(Board) -> Self
