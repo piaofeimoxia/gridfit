@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn solve(Layout, Array[Unplaced], Int32) -> Result[SolveReport, SolveError]
+
 pub fn transfer(Layout, Layout, Int32, Cell, Int32) -> Result[(Layout, Layout), PlacementError]
 
 // Errors
@@ -103,6 +105,33 @@ pub(all) enum ShapeError {
   TooManyCells
   CoordinateOutOfRange
   DuplicateCell
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SolveError {
+  InvalidBudget
+  ProblemTooLarge
+  InvalidPieceId(Int32)
+  RepeatedPieceId(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SolveOutcome {
+  Solved(Layout)
+  Impossible
+  BudgetExhausted
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SolveReport {
+  outcome : SolveOutcome
+  visited_nodes : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Unplaced {
+  id : Int32
+  shape : Shape
 }
 
 // Type aliases
