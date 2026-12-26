@@ -13,9 +13,9 @@ name = "piaofeimoxia/gridfit"
 
 version = "0.1.0"
 
-readme = "README.mbt.md"
+readme = "README.md"
 
-repository = ""
+repository = "https://github.com/piaofeimoxia/gridfit"
 
 license = "Apache-2.0"
 
@@ -23,4 +23,4 @@ keywords = [ ]
 
 preferred_target = "wasm"
 
-description = ""
+description = "Deterministic discrete grid inventory geometry, immutable transactions, and bounded placement search."

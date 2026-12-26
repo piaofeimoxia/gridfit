@@ -37,10 +37,22 @@ jobs:
           moon fmt
           git diff --exit-code
 
+      - name: moon build
+        run: |
+          moon build --target wasm
+          moon build --target js
+          moon build --target native
+
       - name: moon test
         run: |
-          moon test --target all
+          moon test --target wasm
+          moon test --target wasm-gc
+          moon test --target js
+          moon test --target native
 
       - name: moon test --release
         run: |
-          moon test --target all --release
+          moon test --target wasm --release
+          moon test --target wasm-gc --release
+          moon test --target js --release
+          moon test --target native --release
