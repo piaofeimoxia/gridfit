@@ -11,6 +11,23 @@ import {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+type Board
+pub fn Board::blocked_cells(Self) -> Array[Cell]
+pub fn Board::capacity(Self) -> Int32
+pub fn Board::contains(Self, Cell) -> Bool
+pub fn Board::height(Self) -> Int32
+pub fn Board::is_usable(Self, Cell) -> Bool
+pub fn Board::new(Int32, Int32, Array[Cell]) -> Result[Self, BoardError]
+pub fn Board::width(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BoardError {
+  InvalidDimensions
+  InvalidBlockedCell(Cell)
+  DuplicateBlockedCell(Cell)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Cell {
   x : Int32
   y : Int32
