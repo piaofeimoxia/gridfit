@@ -1,0 +1,24 @@
+// Generated file, DON'T EDIT IT
+package "piaofeimoxia/gridfit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn normalize(Array[Cell]) -> Array[Cell]
+
+pub fn rotate_clockwise(Array[Cell]) -> Array[Cell]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Cell {
+  x : Int32
+  y : Int32
+}
+
+// Type aliases
+
+// Traits
