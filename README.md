@@ -47,9 +47,13 @@ Numbers are piece IDs, dots are empty cells, and # marks unavailable cells.
 | `Layout::contacts` | Orthogonal shared-edge counts, excluding diagonals and self contacts |
 | `Layout::to_json`, `layout_from_json` | Versioned data export and reconstruction through checked constructors |
 
-A consumer's `moon.pkg` imports `piaofeimoxia/gridfit`; if using a local
-checkout, point the consuming module's dependency to it. Registry installation
-instructions will be added only after successful publication.
+Install [Gridfit 0.1.0 from Mooncakes](https://mooncakes.io/docs/piaofeimoxia/gridfit@0.1.0) in the consuming module.
+
+```sh
+moon add piaofeimoxia/gridfit@0.1.0
+```
+
+Import `piaofeimoxia/gridfit` in the consuming package's `moon.pkg`.
 
 Example (error handling intentionally retained):
 
